@@ -1,0 +1,117 @@
+{
+  "sony-xm5": {
+    "label": "Sony XM5 Headphones",
+    "target_price": 36000,
+    "active": true
+  },
+  "pro-7s": {
+    "label": "Pro 7S Workout Buds",
+    "target_price": 1200,
+    "active": true
+  },
+  "macbook-air-m2": {
+    "label": "Work Laptop Upgrade",
+    "target_price": 120000,
+    "active": true
+  },
+  "ps5-slim": {
+    "label": "PS5 Slim Console",
+    "target_price": 70000,
+    "active": true
+  },
+  "samsung-s24-ultra": {
+    "label": "Galaxy S24 Ultra",
+    "target_price": 145000,
+    "active": true
+  },
+  "jbl-flip-6": {
+    "label": "JBL Flip 6 Speaker",
+    "target_price": 13000,
+    "active": true
+  },
+  "logitech-mx-master-3s": {
+    "label": "MX Master 3S Mouse",
+    "target_price": 12500,
+    "active": true
+  },
+  "redmi-note-13-pro": {
+    "label": "Redmi Note 13 Pro",
+    "target_price": 30000,
+    "active": true
+  },
+  "ipad-air-m2": {
+    "label": "iPad Air M2",
+    "target_price": 85000,
+    "active": true
+  },
+  "anker-powerbank-20k": {
+    "label": "Anker 20k Power Bank",
+    "target_price": 6000,
+    "active": true
+  },
+  "apple-watch-ultra-2": {
+    "label": "Apple Watch Ultra 2",
+    "target_price": 200000,
+    "active": true
+  },
+  "oraimo-space-buds": {
+    "label": "Oraimo Space Buds",
+    "target_price": 80000,
+    "active": true
+  },
+  "vitron-60-inch-smart-led-tv": {
+    "label": "Vitron 60 inch Smart LED TV",
+    "target_price": 90000,
+    "active": true
+  },
+  "append-router-tx500": {
+    "label": "Append Router TX500",
+    "target_price": 50000,
+    "active": true
+  },
+  "vitron-55-inch-smart-led-tv": {
+    "label": "Vitron 55 inch smart LED TV",
+    "target_price": 100000,
+    "active": true
+  },
+  "hp-folio-910": {
+    "label": "HP Folio 910",
+    "target_price": 80000,
+    "active": true
+  },
+  "cisco-switch-ss540": {
+    "label": "Cisco Switch SS540",
+    "target_price": 125000,
+    "active": true
+  },
+  "ethernet-cable-et-500": {
+    "label": "Ethernet Cable ET-500",
+    "target_price": 25000,
+    "active": true
+  },
+  "hp-elitebook-840g5": {
+    "label": "HP ELitebook 840G5",
+    "target_price": 130000,
+    "active": true
+  },
+  "iphone-17-pro": {
+    "label": "Iphone 17 Pro",
+    "target_price": 1000000,
+    "active": true
+  },
+  "tcl-65-lcd-smart-tv": {
+    "label": "TCL 65 LCD Smart Tv",
+    "target_price": 102000,
+    "active": true
+  },
+  "dual-shock-wireless-controller": {
+    "label": "Dual Shock Wireless Controller",
+    "target_price": 50000,
+    "active": true
+  },
+  "fc27-game-disc": {
+    "label": "FC27 Game Disc",
+    "target_price": 30000,
+    "active": true
+  }
+}

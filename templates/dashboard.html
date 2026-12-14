@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nairobi Tech Deals — Store & Admin Tracker</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: hsl(210, 78%, 74%);
+      color: #0f172a;
+      margin: 0;
+      padding: 30px 20px;
+      transition: background-color 0.25s ease;
+    }
+
+    body.shopper-bg {
+      background: #240046;
+      color: #f8fafc;
+    }
+
+    .container { max-width: 1150px; margin: 0 auto; }
+
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    h1 { margin: 0; font-size: 24px; }
+    body.shopper-bg h1 { color: #22c55e; }
+
+    .subtitle { font-size: 13px; color: #64748b; margin-top: 4px; }
+    body.shopper-bg .subtitle { color: #cbd5e1; }
+
+    .header-actions { display: flex; align-items: center; gap: 12px; }
+
+    .role-badge {
+      display: none;
+      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      background: #fef3c7; color: #92400e; border: 1px solid #fcd34d;
+    }
+
+    /* Admin-Only KPI Strip */
+    .kpi-grid {
+      display: none; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px;
+    }
+    .kpi-grid.visible { display: grid; }
+    .kpi-card {
+      background: #fff; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px;
+    }
+    .kpi-card span { font-size: 12px; color: #64748b; text-transform: uppercase; font-weight: 600; }
+    .kpi-card strong { display: block; font-size: 26px; margin-top: 4px; }
+
+    /* Admin-Only Add Product Box */
+    .admin-add-box {
+      display: none;
+      background: hsl(217, 79%, 55%); color: hsl(128, 92%, 40%); border: 1px solid hsl(207, 97%, 65%);
+      border-radius: 12px; padding: 18px; margin-bottom: 24px;
+    }
+    .admin-add-box.visible { display: block; }
+    .admin-add-box h2 { margin: 0 0 12px 0; font-size: 16px; color: #92400e; }
+    .add-form-grid {
+      display: grid; grid-template-columns: 2fr 1.3fr 1fr 1fr 1fr 1fr auto; gap: 10px; align-items: end;
+    }
+    .add-form-grid label { display: block; font-size: 11px; font-weight: 700; color: #64748b; margin-bottom: 4px; }
+    .add-form-grid input, .add-form-grid select {
+      width: 100%; padding: 8px 10px; border: 1px solid hsl(213, 78%, 80%); border-radius: 8px; font-size: 13px; background: #fff;
+    }
+    @media (max-width: 900px) {
+      .add-form-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* Category Filter Bar */
+    .category-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px;
+    }
+    .cat-pill {
+      padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      background: rgba(255, 255, 255, 0.14); color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.25); cursor: pointer;
+    }
+    body:not(.shopper-bg) .cat-pill {
+      background: #e2e8f0; color: #334155; border-color: #cbd5e1;
+    }
+    .cat-pill.active {
+      background: #22c55e !important; color: #0f172a !important; border-color: #22c55e !important;
+    }
+
+    /* Grouped Category Sections */
+    .category-section { margin-bottom: 32px; }
+    .category-heading {
+      font-size: 18px; font-weight: 800; margin: 0 0 14px 0; padding-bottom: 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    body.shopper-bg .category-heading { color: #facc15; }
+    .category-count { font-size: 12px; font-weight: 600; opacity: 0.85; }
+
+    /* Main Grid Layout */
+    .main-layout { display: grid; grid-template-columns: 1fr; gap: 24px; }
+    .main-layout.admin-mode { grid-template-columns: 2fr 1fr; }
+    .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 18px; }
+
+    /* Product Cards */
+    .card {
+      background: #ffffff; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+    body.shopper-bg .card {
+      background: #c7d91c;
+      border: none;
+    }
+    .card.out-of-stock { opacity: 0.78; }
+
+    .card-badges { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 800; padding: 4px 9px;
+      border-radius: 6px; text-transform: uppercase;
+    }
+    .badge.discount { background: #14532d; color: #ffffff; }
+    .badge.blue { background: #1e3a8a; color: #ffffff; }
+
+    .stock-pill { font-size: 12px; font-weight: 700; color: #1e293b; }
+    .stock-pill.low { color: #9a3412; }
+    .stock-pill.none { color: #991b1b; }
+
+    .product-title {
+      margin: 0 0 6px 0; font-size: 17px; font-weight: 800; color: #0f172a;
+    }
+
+    .price-block {
+      margin: 12px 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px;
+    }
+    .current-price { font-size: 21px; font-weight: 900; color: #0f172a; }
+    .old-price { font-size: 14px; font-weight: 700; color: #475569; text-decoration: line-through; }
+
+    /* Buttons & Links */
+    button {
+      padding: 10px 14px; border: none; border-radius: 8px; font-size: 13px;
+      font-weight: 700; cursor: pointer; transition: opacity 0.15s ease;
+    }
+    button:hover:not(:disabled) { opacity: 0.9; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-mpesa {
+      width: 100%; margin-top: 10px; background: #16a34a; color: #ffffff;
+      font-size: 14px; font-weight: 800;
+    }
+
+    .btn-cashia {
+      display: block; width: 100%; margin-top: 8px; padding: 9px 14px;
+      background: #0f172a; color: #ffffff; text-align: center; text-decoration: none;
+      border-radius: 8px; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .btn-cashia:hover { opacity: 0.9; }
+    .btn-cashia.disabled { opacity: 0.45; pointer-events: none; cursor: not-allowed; }
+
+    .btn-auth { background: hsl(140, 94%, 47%); color: #fff; padding: 8px 14px; font-size: 12px; }
+    .btn-logout { display: none; background: #ef4444; color: #fff; padding: 8px 14px; font-size: 12px; }
+    .btn-sim { display: none; background: #7c3aed; color: #ffffff; padding: 8px 14px; font-size: 12px; }
+
+    .admin-panel {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;
+    }
+    .btn-admin { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; padding: 7px 4px; font-size: 11px; }
+
+    .admin-panel-secondary {
+      margin-top: 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    }
+    .btn-suspend { background: #e2e8f0; color: #1e293b; border: 1px solid #cbd5e1; padding: 7px 4px; font-size: 11px; }
+    .btn-suspend.active { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+    .btn-delete { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; padding: 7px 4px; font-size: 11px; }
+
+    /* Admin Feed Panel */
+    .feed-panel {
+      display: none; background: #fff; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 18px; max-height: 650px; overflow-y: auto;
+    }
+    .feed-panel.visible { display: block; }
+    .feed-panel h2 { margin: 0 0 14px 0; font-size: 16px; }
+    .log-item {
+      padding: 10px; border-radius: 8px; margin-bottom: 8px; font-size: 13px;
+      border-left: 4px solid #3b82f6; background: #f8fafc;
+    }
+    .log-item.sale { border-left-color: #10b981; background: #ecfdf5; }
+    .log-item.sold_out { border-left-color: #ef4444; background: #fef2f2; }
+    .log-time { font-size: 11px; color: #64748b; display: block; margin-bottom: 2px; }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+      align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; color: #0f172a; padding: 24px; border-radius: 16px; width: 100%; max-width: 370px;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.25);
+    }
+    .modal h2 { margin: 0 0 8px 0; font-size: 18px; }
+    .modal label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin: 10px 0 4px; }
+    .modal input {
+      width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .error-msg { color: #dc2626; font-size: 12px; margin-top: 8px; display: none; }
+
+    /* M-Pesa & Cashia Headers */
+    .mpesa-header {
+      background: #16a34a; color: #fff; padding: 14px 18px; border-radius: 10px; margin-bottom: 14px;
+    }
+    .mpesa-header strong, .cashia-header strong { display: block; font-size: 16px; }
+    .mpesa-header span, .cashia-header span { font-size: 12px; opacity: 0.9; }
+    .cashia-header {
+      background: #0f172a; color: #fff; padding: 14px 18px; border-radius: 10px; margin-bottom: 14px;
+    }
+    .receipt-box {
+      background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px;
+      padding: 14px; font-size: 13px; color: #166534; line-height: 1.5;
+    }
+
+    /* Simulator Modal */
+    .sim-modal { max-width: 680px; max-height: 88vh; overflow-y: auto; }
+    .sim-controls {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px; background: #f8fafc;
+      padding: 14px; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 16px;
+    }
+    .sim-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .sim-stat { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; }
+    .sim-stat span { display: block; font-size: 11px; color: #64748b; font-weight: 700; text-transform: uppercase; }
+.sim-stat strong { display: block; font-size: 17px; margin-top: 4px; }
+.sim-stat.profit strong { color: #059669; }
+.sim-stat.loss strong { color: #dc2626; }
+.sim-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 14px; }
+.sim-table th { text-align: left; padding: 8px; background: #f1f5f9; color: #475569; border-bottom: 1px solid #cbd5e1; }
+.sim-table td { padding: 8px; border-bottom: 1px solid #e2e8f0; }
+.tag-profit { color: #059669; font-weight: 700; }
+.tag-loss { color: #dc2626; font-weight: 700; background: #fef2f2; padding: 2px 6px; border-radius: 4px; }
+
+.ad-backdrop {
+display: none; position: fixed; inset: 0; background: rgba(10, 0, 22, 0.82);
+backdrop-filter: blur(4px); align-items: center; justify-content: center; z-index: 100; padding: 16px;
+}
+.ad-backdrop.open { display: flex; }
+.ad-card {
+background: linear-gradient(135deg, #111827 0%, #3b0764 100%); color: #ffffff;
+border: 2px solid #facc15; border-radius: 18px; padding: 32px 26px; width: 100%; max-width: 440px;
+text-align: center; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+}
+.ad-tag {
+display: inline-block; background: #facc15; color: #0f172a; font-size: 11px; font-weight: 900;
+letter-spacing: 0.08em; text-transform: uppercase; padding: 5px 12px; border-radius: 999px; margin-bottom: 14px;
+}
+.ad-card h2 { margin: 0 0 10px 0; font-size: 26px; font-weight: 900; line-height: 1.2; color: #ffffff; }
+.ad-card p { margin: 0 0 20px 0; font-size: 14px; color: #e2e8f0; }
+.ad-timer-bar { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.2); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+.ad-timer-fill { height: 100%; width: 100%; background: #facc15; }
+.ad-footer { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #cbd5e1; }
+.btn-skip-ad { background: rgba(255, 255, 255, 0.15); color: #ffffff; padding: 6px 12px; font-size: 12px; border-radius: 6px; }
+
+    .modal h2 { margin: 0 0 8px 0; font-size: 18px; }
+    .modal label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin: 10px 0 4px; }
+    .modal input {
+      width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .error-msg { color: #dc2626; font-size: 12px; margin-top: 8px; display: none; }
+
+    /* M-Pesa & Cashia Headers */
+    .mpesa-header {
+      background: #16a34a; color: #fff; padding: 14px 18px; border-radius: 10px; margin-bottom: 14px;
+    }
+    .mpesa-header strong, .cashia-header strong { display: block; font-size: 16px; }
+    .mpesa-header span, .cashia-header span { font-size: 12px; opacity: 0.9; }
+    .cashia-header {
+      background: #0f172a; color: #fff; padding: 14px 18px; border-radius: 10px; margin-bottom: 14px;
+    }
+    .receipt-box {
+      background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px;
+      padding: 14px; font-size: 13px; color: #166534; line-height: 1.5;
+    }
+
+    /* Simulator Modal */
+    .sim-modal { max-width: 680px; max-height: 88vh; overflow-y: auto; }
+    .sim-controls {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px; background: #f8fafc;
+      padding: 14px; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 16px;
+    }
+    .sim-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .sim-stat { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; }
+    .sim-stat span { display: block; font-size: 11px; color: #64748b; font-weight: 700; text-transform: uppercase; }
+    .sim-stat strong { display: block; font-size: 17px; margin-top: 4px; }
+    .sim-stat.profit strong { color: #059669; }
+    .sim-stat.loss strong { color: #dc2626; }
+    .sim-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 14px; }
+    .sim-table th { text-align: left; padding: 8px; background: #f1f5f9; color: #475569; border-bottom: 1px solid #cbd5e1; }
+    .sim-table td { padding: 8px; border-bottom: 1px solid #e2e8f0; }
+    .tag-profit { color: #059669; font-weight: 700; }
+    .tag-loss { color: #dc2626; font-weight: 700; background: #fef2f2; padding: 2px 6px; border-radius: 4px; }
+
+    /* 6-Second Black Friday Ad */
+    .ad-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(10, 0, 22, 0.82);
+      backdrop-filter: blur(4px); align-items: center; justify-content: center; z-index: 100; padding: 16px;
+    }
+    .ad-backdrop.open { display: flex; }
+    .ad-card {
+      background: linear-gradient(135deg, #111827 0%, #3b0764 100%); color: #ffffff;
+      border: 2px solid #facc15; border-radius: 18px; padding: 32px 26px; width: 100%; max-width: 440px;
+      text-align: center; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+    }
+    .ad-tag {
+      display: inline-block; background: #facc15; color: #0f172a; font-size: 11px; font-weight: 900;
+      letter-spacing: 0.08em; text-transform: uppercase; padding: 5px 12px; border-radius: 999px; margin-bottom: 14px;
+    }
+    .ad-card h2 { margin: 0 0 10px 0; font-size: 26px; font-weight: 900; line-height: 1.2; color: #ffffff; }
+    .ad-card p { margin: 0 0 20px 0; font-size: 14px; color: #e2e8f0; }
+    .ad-timer-bar { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.2); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+    .ad-timer-fill { height: 100%; width: 100%; background: #facc15; }
+    .ad-footer { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #cbd5e1; }
+    .btn-skip-ad { background: rgba(255, 255, 255, 0.15); color: #ffffff; padding: 6px 12px; font-size: 12px; border-radius: 6px; }
+  </style>
+</head>
+<body class="shopper-bg">
+  <div class="container">
+    <header>
+      <div>
+        <h1>Nairobi Tech Deals</h1>
+        <div class="subtitle">Get hooked with the latest technology devices.</div>
+      </div>
+      <div class="header-actions">
+        <span id="role-badge" class="role-badge">Admin Mode</span>
+        <button id="sim-btn" class="btn-sim" onclick="openSimModal()">📊 15% Margin Simulator</button>
+        <button id="logout-btn" class="btn-logout" onclick="logoutAdmin()">Logout</button>
+      </div>
+    </header>
+
+    <!-- Admin-Only KPIs -->
+    <div class="kpi-grid" id="kpi-grid">
+      <div class="kpi-card"><span>Total Revenue</span><strong id="kpi-revenue">KES 0</strong></div>
+      <div class="kpi-card"><span>Units Sold</span><strong id="kpi-sold">0</strong></div>
+      <div class="kpi-card"><span>Inventory Left</span><strong id="kpi-stock">0 units</strong></div>
+    </div>
+
+    <!-- Admin-Only Add New Product Form -->
+    <div class="admin-add-box" id="admin-add-box">
+      <h2>+ Add New Store Product</h2>
+      <div class="add-form-grid">
+        <div>
+          <label>Product Name</label>
+          <input type="text" id="new-name" placeholder="e.g. Apple Watch Ultra 2">
+        </div>
+        <div>
+          <label>Category</label>
+          <select id="new-category">
+            <option value="Phones">Phones</option>
+            <option value="Laptops">Laptops</option>
+            <option value="TVs">TVs</option>
+            <option value="Accessories" selected>Accessories</option>
+            <option value="Wi-Fi accessories">Wi-Fi accessories</option>
+            <option value="Gamehubs">Gamehubs</option>
+          </select>
+        </div>
+        <div>
+          <label>Selling Price (KES)</label>
+          <input type="number" id="new-price" placeholder="85000" min="1">
+        </div>
+        <div>
+          <label>Original Price</label>
+          <input type="number" id="new-orig-price" placeholder="95000" min="1">
+        </div>
+        <div>
+          <label>Initial Stock</label>
+          <input type="number" id="new-stock" placeholder="5" min="0" value="5">
+        </div>
+        <div>
+          <label>Alert Target</label>
+          <input type="number" id="new-target" placeholder="80000" min="1">
+        </div>
+        <button class="btn-auth" style="height:35px;" onclick="submitNewProduct()">Add Item</button>
+      </div>
+      <div class="error-msg" id="add-product-error"></div>
+    </div>
+
+    <!-- Category Tabs -->
+    <div class="category-bar" id="category-bar">
+      <button id="cat-all-btn" class="cat-pill" onclick="setCategoryFilter('All', this)">All Categories</button>
+      <button class="cat-pill active" onclick="setCategoryFilter('Phones', this)">📱 Phones</button>
+      <button class="cat-pill" onclick="setCategoryFilter('Laptops', this)">💻 Laptops</button>
+      <button class="cat-pill" onclick="setCategoryFilter('TVs', this)">📺 TVs</button>
+      <button class="cat-pill" onclick="setCategoryFilter('Accessories', this)">🎧 Accessories</button>
+      <button class="cat-pill" onclick="setCategoryFilter('Wi-Fi accessories', this)">📡 Wi-Fi accessories</button>
+      <button class="cat-pill" onclick="setCategoryFilter('Gamehubs', this)">🎮 Gamehubs</button>
+    </div>
+
+    <div class="main-layout" id="main-layout">
+      <div id="product-grid"></div>
+
+      <!-- Admin-Only Live Sales Feed -->
+      <div class="feed-panel" id="feed-panel">
+        <h2>Live Sales & Stock Feed</h2>
+        <div id="feed-list">Waiting for orders...</div>
+      </div>
+    </div>
+  </div>
+<!-- Floating Shopper Cart Button (Hidden in Admin Mode & when empty) -->
+<button id="floating-cart-btn" onclick="openCheckoutModal()" style="display:none; position:fixed; bottom:24px; right:24px; background:#16a34a; color:#ffffff; border:none; border-radius:999px; padding:14px 22px; font-size:15px; font-weight:700; box-shadow:0 10px 25px rgba(0,0,0,0.4); cursor:pointer; z-index:9990; align-items:center; gap:8px;">
+  🛒 View Cart (<span id="cart-badge-count">0</span>)
+</button>
+
+<!-- Multi-Item Checkout Modal -->
+<div id="checkout-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); align-items:center; justify-content:center; z-index:9999;">
+  <div style="background:#ffffff; color:#0f172a; padding:24px; border-radius:14px; width:92%; max-width:460px; max-height:88vh; overflow-y:auto; box-shadow:0 20px 40px rgba(0,0,0,0.4);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <h3 style="margin:0; color:#0f172a; font-size:18px;">Your Cart & Checkout</h3>
+      <button onclick="closeCheckoutModal()" style="border:none; background:none; color:#0f172a; font-size:20px; font-weight:bold; cursor:pointer;">✕</button>
+    </div>
+
+    <!-- Dynamic Cart Items List -->
+    <div id="checkout-items-list" style="margin-bottom:14px;"></div>
+
+    <div style="display:flex; justify-content:space-between; font-size:17px; color:#0f172a; padding:12px 0; border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; margin-bottom:16px;">
+      <span>Grand Total:</span>
+      <strong id="checkout-total" style="color:#0f172a;">KES 0</strong>
+    </div>
+
+    <!-- Payment Inputs -->
+    <div style="margin-bottom:12px;">
+      <label style="display:block; font-size:12px; font-weight:600; color:#475569; margin-bottom:4px;">M-Pesa Phone Number</label>
+      <input type="text" id="cart-mpesa-phone" placeholder="e.g. 0712345678" style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:6px; color:#0f172a; background:#f8fafc;">
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <label style="display:block; font-size:12px; font-weight:600; color:#475569; margin-bottom:4px;">OR Cashia Account ID / Email</label>
+      <input type="text" id="cart-cashia-id" placeholder="e.g. shopper@cashia.co.ke" style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:6px; color:#0f172a; background:#f8fafc;">
+    </div>
+
+    <p id="cart-checkout-error" style="display:none; color:#dc2626; font-size:13px; margin-bottom:10px;"></p>
+    <div id="cart-checkout-receipt" style="display:none; background:#dcfce7; color:#166534; padding:12px; border-radius:8px; font-size:13px; margin-bottom:12px;"></div>
+
+    <div id="cart-pay-buttons" style="display:flex; flex-direction:column; gap:10px;">
+      <button id="cart-mpesa-btn" onclick="submitCartCheckout('mpesa')" style="background:#16a34a; color:#ffffff; padding:12px; border:none; border-radius:8px; font-weight:600; cursor:pointer;">
+        Pay Total with M-Pesa
+      </button>
+      <button id="cart-cashia-btn" onclick="submitCartCheckout('cashia')" style="background:#2563eb; color:#ffffff; padding:12px; border:none; border-radius:8px; font-weight:600; cursor:pointer;">
+        Pay Total with Cashia
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Login Modal -->
+<div id="login-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); align-items:center; justify-content:center; z-index:10000;">
+  <div style="background:#ffffff; color:#0f172a; padding:24px; border-radius:14px; width:90%; max-width:380px; box-shadow:0 20px 40px rgba(0,0,0,0.4);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <h3 style="margin:0; color:#0f172a; font-size:18px;">Admin Login</h3>
+      <button onclick="closeLoginModal()" style="border:none; background:none; color:#0f172a; font-size:20px; font-weight:bold; cursor:pointer;">✕</button>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label style="display:block; font-size:13px; font-weight:600; color:#0f172a; margin-bottom:4px;">Username</label>
+      <input type="text" id="username" placeholder="Admin username" style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:6px; color:#0f172a; background:#f8fafc;">
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <label style="display:block; font-size:13px; font-weight:600; color:#0f172a; margin-bottom:4px;">Password</label>
+      <input type="password" id="password" placeholder="Admin password" onkeydown="if(event.key==='Enter') submitLogin()" style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:6px; color:#0f172a; background:#f8fafc;">
+    </div>
+
+    <p id="login-error" style="display:none; color:#dc2626; font-size:13px; margin-bottom:12px;">Invalid username or password.</p>
+
+    <button onclick="submitLogin()" style="width:100%; background:#16a34a; color:#ffffff; padding:11px; border:none; border-radius:8px; font-weight:600; cursor:pointer;">
+      Log In to Admin Mode
+    </button>
+  </div>
+</div>
+
+  <!-- Profit/Loss Margin Simulator Window -->
+  <div class="modal-backdrop" id="sim-modal">
+    <div class="modal sim-modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 style="margin:0;">📊 Storewide Discount & Margin Simulator</h2>
+        <button style="background:#e2e8f0; color:#334155; padding:6px 10px;" onclick="closeSimModal()">✕</button>
+      </div>
+      <p style="font-size:12px; color:#64748b; margin:0 0 14px 0;">
+        Models profit/loss across all remaining inventory using an estimated 70% wholesale unit cost.
+      </p>
+
+      <div class="sim-controls">
+        <div>
+          <label style="margin-top:0;">Discount Across All Items: <strong id="sim-disc-label">15%</strong></label>
+          <input type="range" id="sim-disc-slider" min="0" max="50" value="15" oninput="runMarginSimulation()">
+        </div>
+        <div>
+          <label style="margin-top:0;">Expected Sales Volume Boost: <strong id="sim-boost-label">+25%</strong></label>
+          <input type="range" id="sim-boost-slider" min="0" max="100" value="25" oninput="runMarginSimulation()">
+        </div>
+      </div>
+
+      <div class="sim-summary">
+        <div class="sim-stat">
+          <span>Baseline Profit (0% Disc)</span>
+          <strong id="sim-base-profit">KES 0</strong>
+        </div>
+        <div class="sim-stat" id="sim-new-profit-box">
+          <span>Simulated Net Profit</span>
+          <strong id="sim-new-profit">KES 0</strong>
+        </div>
+        <div class="sim-stat" id="sim-delta-box">
+          <span>Net Profit / Loss Impact</span>
+          <strong id="sim-profit-delta">KES 0</strong>
+        </div>
+      </div>
+
+      <table class="sim-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Cost</th>
+            <th>Sale Price</th>
+            <th>Unit Margin</th>
+            <th>Stock Profit/Loss</th>
+          </tr>
+        </thead>
+        <tbody id="sim-table-body"></tbody>
+      </table>
+
+      <div class="modal-actions">
+        <button style="background:#e2e8f0; color:#334155;" onclick="closeSimModal()">Close Simulator</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6-Second Black Friday Promo Ad -->
+  <div class="ad-backdrop" id="bf-ad-modal">
+    <div class="ad-card">
+      <span class="ad-tag">Limited Time Offer</span>
+      <h2>Black Friday Sales! Hurry while stocks last!</h2>
+      <p>Grab exclusive discounts on top electronics with instant M-Pesa & Cashia checkout.</p>
+
+      <div class="ad-timer-bar">
+        <div class="ad-timer-fill" id="bf-ad-progress"></div>
+      </div>
+
+      <div class="ad-footer">
+        <span>Closing in <strong id="bf-ad-seconds">6</strong>s...</span>
+        <button class="btn-skip-ad" onclick="closeBlackFridayAd()">Shop Now ✕</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentIsAdmin = false;
+    let selectedProduct = null;
+    let selectedCashiaProduct = null;
+    let latestStoreItems = [];
+    let selectedCategory = 'Phones';
+    let adInterval = null;
+
+    function setCategoryFilter(cat, btnEl) {
+      selectedCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      refreshDashboard();
+    }
+
+    function maskPhoneNumber(raw) {
+      const clean = raw.replace(/\s+/g, '');
+      if (clean.length < 7) return '•••• ••• •••';
+      return clean.slice(0, 4) + '***' + clean.slice(-3);
+    }
+
+    function updatePhoneMask() {
+      const raw = document.getElementById('mpesa-phone').value;
+      document.getElementById('masked-phone-preview').textContent = maskPhoneNumber(raw);
+    }
+
+    let checkoutItem = null;
+
+    function addToCart(id, name, price, maxStock) {
+  if (currentIsAdmin || maxStock === 0) return;
+  checkoutItem = { id, name, price, maxStock };
+
+  document.getElementById('checkout-item-name').textContent = name;
+  document.getElementById('checkout-unit-price').textContent = `KES ${price.toLocaleString()} each (${maxStock} available)`;
+
+  const qtyInput = document.getElementById('checkout-qty');
+  qtyInput.value = 1;
+  qtyInput.max = maxStock;
+
+  updateCheckoutTotal();
+  document.getElementById('checkout-modal').style.display = 'flex';
+}
+
+function closeCheckoutModal() {
+  const modal = document.getElementById('checkout-modal');
+  if (modal) modal.style.display = 'none';
+  checkoutItem = null;
+}
+
+function updateCheckoutTotal() {
+  if (!checkoutItem) return;
+  const qty = Math.max(1, Math.min(checkoutItem.maxStock, parseInt(document.getElementById('checkout-qty').value) || 1));
+  document.getElementById('checkout-total').textContent = `KES ${(checkoutItem.price * qty).toLocaleString()}`;
+}
+
+function proceedToMpesa() {
+  if (!checkoutItem) return;
+  const qty = Math.max(1, parseInt(document.getElementById('checkout-qty').value) || 1);
+  const item = checkoutItem;
+  closeCheckoutModal();
+
+  openMpesaModal(item.id, item.name, item.price, item.maxStock);
+  document.getElementById('mpesa-qty').value = qty;
+  updateMpesaTotal();
+}
+
+function proceedToCashia() {
+  if (!checkoutItem) return;
+  const qty = Math.max(1, parseInt(document.getElementById('checkout-qty').value) || 1);
+  const item = checkoutItem;
+  closeCheckoutModal();
+
+  openCashiaModal(item.id, item.name, item.price, item.maxStock);
+  document.getElementById('cashia-qty').value = qty;
+  updateCashiaTotal();
+}
+
+    function openMpesaModal(id, name, price, maxStock) {
+      if (currentIsAdmin || maxStock === 0) return;
+      selectedProduct = { id, name, price, maxStock };
+      document.getElementById('mpesa-item-name').textContent = name;
+      document.getElementById('mpesa-unit-price').textContent = `KES ${price.toLocaleString()} each (${maxStock} available)`;
+      const qtyInput = document.getElementById('mpesa-qty');
+      qtyInput.value = 1;
+      qtyInput.max = maxStock;
+
+      document.getElementById('mpesa-error').style.display = 'none';
+      document.getElementById('mpesa-form-view').style.display = 'block';
+      document.getElementById('mpesa-receipt-view').style.display = 'none';
+      document.getElementById('mpesa-pay-btn').disabled = false;
+      document.getElementById('mpesa-pay-btn').textContent = 'Send STK Prompt';
+
+      updatePhoneMask();
+      updateMpesaTotal();
+      document.getElementById('mpesa-modal').classList.add('open');
+    }
+
+    function closeMpesaModal() {
+      document.getElementById('mpesa-modal').classList.remove('open');
+      selectedProduct = null;
+    }
+
+    function updateMpesaTotal() {
+      if (!selectedProduct) return;
+      const qty = Math.max(1, parseInt(document.getElementById('mpesa-qty').value) || 1);
+      document.getElementById('mpesa-total').textContent = `KES ${(selectedProduct.price * qty).toLocaleString()}`;
+    }
+
+    async function submitMpesaPayment() {
+      if (!selectedProduct) return;
+      const qty = parseInt(document.getElementById('mpesa-qty').value) || 1;
+      const phone = document.getElementById('mpesa-phone').value;
+      const errBox = document.getElementById('mpesa-error');
+      const payBtn = document.getElementById('mpesa-pay-btn');
+
+      errBox.style.display = 'none';
+      payBtn.disabled = true;
+      payBtn.textContent = 'Waiting for PIN on phone...';
+
+      await new Promise(r => setTimeout(r, 1000));
+
+      const res = await fetch('/api/mpesa-checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: selectedProduct.id, qty, phone })
+      });
+      const result = await res.json();
+
+      if (res.ok) {
+        document.getElementById('mpesa-form-view').style.display = 'none';
+        document.getElementById('mpesa-receipt-view').style.display = 'block';
+        document.getElementById('mpesa-receipt-text').innerHTML = `
+          <strong>✅ ${result.mpesa_code} Confirmed</strong><br>
+          Paid <strong>KES ${result.total_paid.toLocaleString()}</strong> to Nairobi Tech Deals.<br>
+          Item: ${result.qty}x ${result.product_name}<br>
+          Phone: ${result.phone}
+        `;
+        refreshDashboard();
+      } else {
+        payBtn.disabled = false;
+        payBtn.textContent = 'Send STK Prompt';
+        errBox.textContent = result.message;
+        errBox.style.display = 'block';
+      }
+    }
+
+    function openCashiaModal(id, name, price, maxStock) {
+      if (currentIsAdmin || maxStock === 0) return;
+      selectedCashiaProduct = { id, name, price, maxStock };
+      document.getElementById('cashia-item-name').textContent = name;
+      document.getElementById('cashia-unit-price').textContent = `KES ${price.toLocaleString()} each (${maxStock} available)`;
+      const qtyInput = document.getElementById('cashia-qty');
+      qtyInput.value = 1;
+      qtyInput.max = maxStock;
+
+      document.getElementById('cashia-error').style.display = 'none';
+      document.getElementById('cashia-form-view').style.display = 'block';
+      document.getElementById('cashia-receipt-view').style.display = 'none';
+      document.getElementById('cashia-pay-btn').disabled = false;
+      document.getElementById('cashia-pay-btn').textContent = 'Pay with Cashia';
+
+      updateCashiaTotal();
+      document.getElementById('cashia-modal').classList.add('open');
+    }
+
+    function closeCashiaModal() {
+      document.getElementById('cashia-modal').classList.remove('open');
+      selectedCashiaProduct = null;
+    }
+
+    function updateCashiaTotal() {
+      if (!selectedCashiaProduct) return;
+      const qty = Math.max(1, parseInt(document.getElementById('cashia-qty').value) || 1);
+      document.getElementById('cashia-total').textContent = `KES ${(selectedCashiaProduct.price * qty).toLocaleString()}`;
+    }
+
+    async function submitCashiaPayment() {
+      if (!selectedCashiaProduct) return;
+      const qty = parseInt(document.getElementById('cashia-qty').value) || 1;
+      const cashia_id = document.getElementById('cashia-account').value;
+      const errBox = document.getElementById('cashia-error');
+      const payBtn = document.getElementById('cashia-pay-btn');
+
+      errBox.style.display = 'none';
+      payBtn.disabled = true;
+      payBtn.textContent = 'Authorizing Cashia Wallet...';
+
+      await new Promise(r => setTimeout(r, 900));
+
+      const res = await fetch('/api/cashia-checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: selectedCashiaProduct.id, qty, cashia_id })
+      });
+      const result = await res.json();
+
+      if (res.ok) {
+        document.getElementById('cashia-form-view').style.display = 'none';
+        document.getElementById('cashia-receipt-view').style.display = 'block';
+        document.getElementById('cashia-receipt-text').innerHTML =
+          '<strong>✅ ' + result.tx_code + ' Confirmed</strong><br>' +
+          'Paid <strong>KES ' + result.total_paid.toLocaleString() + '</strong> via Cashia.<br>' +
+          'Item: ' + result.qty + 'x ' + result.product_name + '<br>' +
+          'Account: ' + result.account;
+        refreshDashboard();
+      } else {
+        payBtn.disabled = false;
+        payBtn.textContent = 'Pay with Cashia';
+        errBox.textContent = result.message;
+        errBox.style.display = 'block';
+      }
+    }
+function openLoginModal() {
+  const errEl = document.getElementById('login-error');
+  if (errEl) errEl.style.display = 'none';
+  const modal = document.getElementById('login-modal');
+  if (modal) { modal.classList.add('open');
+      modal.style.display = 'flex';
+   }
+  }
+function closeLoginModal() {
+  const modal = document.getElementById('login-modal');
+  if (modal) {
+    modal.classList.remove('open');
+    modal.style.display = 'none';
+  }
+}
+
+    async function submitLogin() {
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+
+            if (res.ok) {
+        closeLoginModal();
+        closeMpesaModal();
+        closeCashiaModal();
+        closeCheckoutModal();
+        refreshDashboard();
+      } else {
+        const errEl = document.getElementById('login-error');
+        if (errEl) errEl.style.display = 'block';
+      }
+
+      }
+
+    async function logoutAdmin() {
+      await fetch('/api/logout', { method: 'POST' });
+      refreshDashboard();
+    }
+
+    async function adminAction(itemId, actionType) {
+      const res = await fetch('/api/admin-action', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: itemId, action: actionType })
+      });
+      if (res.status === 403) alert("Admin session expired.");
+      refreshDashboard();
+    }
+
+    async function confirmDeleteProduct(itemId, name) {
+      if (!confirm('Permanently delete "' + name + '" from the store and watchlist?')) return;
+      await adminAction(itemId, 'delete');
+    }
+
+    async function submitNewProduct() {
+      const errBox = document.getElementById('add-product-error');
+      errBox.style.display = 'none';
+
+      const payload = {
+        name: document.getElementById('new-name').value,
+        category: document.getElementById('new-category').value,
+        price: document.getElementById('new-price').value,
+        original_price: document.getElementById('new-orig-price').value,
+        stock_count: document.getElementById('new-stock').value,
+        target_price: document.getElementById('new-target').value
+      };
+
+      try {
+        const res = await fetch('/api/add-product', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+
+        if (res.ok) {
+          document.getElementById('new-name').value = '';
+          document.getElementById('new-price').value = '';
+          document.getElementById('new-orig-price').value = '';
+          document.getElementById('new-target').value = '';
+          refreshDashboard();
+        } else {
+          errBox.textContent = result.message || "Failed to add product";
+          errBox.style.display = 'block';
+        }
+      } catch (err) {
+        errBox.textContent = "Error: " + err.message;
+        errBox.style.display = 'block';
+      }
+    }
+
+    function openSimModal() {
+      if (!currentIsAdmin) return;
+      document.getElementById('sim-disc-slider').value = 15;
+      document.getElementById('sim-boost-slider').value = 25;
+      runMarginSimulation();
+      document.getElementById('sim-modal').classList.add('open');
+    }
+
+    function closeSimModal() {
+      document.getElementById('sim-modal').classList.remove('open');
+    }
+
+    function runMarginSimulation() {
+      const discPct = parseInt(document.getElementById('sim-disc-slider').value) || 0;
+      const boostPct = parseInt(document.getElementById('sim-boost-slider').value) || 0;
+
+      document.getElementById('sim-disc-label').textContent = discPct + '%';
+      document.getElementById('sim-boost-label').textContent = '+' + boostPct + '%';
+
+      let baseTotalProfit = 0;
+      let simTotalProfit = 0;
+
+      const rows = (latestStoreItems || []).map(item => {
+        const stock = item.stock_count || 0;
+        const cost = item.cost_price || Math.round(item.original_price * 0.7);
+        const currentPrice = item.price;
+        const discountedPrice = Math.round(currentPrice * (1 - discPct / 100));
+
+        const baseItemProfit = (currentPrice - cost) * stock;
+        baseTotalProfit += baseItemProfit;
+
+        const projectedUnits = stock > 0 ? Math.min(stock, Math.ceil(stock * (1 + boostPct / 100))) : 0;
+        const unitMargin = discountedPrice - cost;
+        const marginPct = discountedPrice > 0 ? Math.round((unitMargin / discountedPrice) * 100) : 0;
+        const simItemProfit = unitMargin * projectedUnits;
+        simTotalProfit += simItemProfit;
+
+        const isLoss = unitMargin < 0;
+        return '<tr>' +
+          '<td><strong>' + item.store_name + '</strong><br><span style="color:#64748b;">Stock: ' + stock + '</span></td>' +
+          '<td>KES ' + cost.toLocaleString() + '</td>' +
+          '<td>KES ' + discountedPrice.toLocaleString() + '</td>' +
+          '<td><span class="' + (isLoss ? 'tag-loss' : 'tag-profit') + '">KES ' + unitMargin.toLocaleString() + ' (' + marginPct + '%)</span></td>' +
+          '<td><span class="' + (simItemProfit < 0 ? 'tag-loss' : 'tag-profit') + '">KES ' + simItemProfit.toLocaleString() + '</span></td>' +
+          '</tr>';
+      }).join('');
+
+      document.getElementById('sim-table-body').innerHTML = rows;
+      document.getElementById('sim-base-profit').textContent = 'KES ' + baseTotalProfit.toLocaleString();
+
+      const newProfitEl = document.getElementById('sim-new-profit');
+      const newProfitBox = document.getElementById('sim-new-profit-box');
+      newProfitEl.textContent = 'KES ' + simTotalProfit.toLocaleString();
+      newProfitBox.className = 'sim-stat ' + (simTotalProfit < 0 ? 'loss' : 'profit');
+
+      const delta = simTotalProfit - baseTotalProfit;
+      const deltaEl = document.getElementById('sim-profit-delta');
+      const deltaBox = document.getElementById('sim-delta-box');
+      deltaEl.textContent = (delta >= 0 ? '+' : '') + 'KES ' + delta.toLocaleString();
+      deltaBox.className = 'sim-stat ' + (delta < 0 ? 'loss' : 'profit');
+    }
+
+    function startBlackFridayAd() {
+      const modal = document.getElementById('bf-ad-modal');
+      const secEl = document.getElementById('bf-ad-seconds');
+      const barEl = document.getElementById('bf-ad-progress');
+
+      let remaining = 6;
+      secEl.textContent = remaining;
+      barEl.style.transition = 'none';
+      barEl.style.width = '100%';
+      modal.classList.add('open');
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          barEl.style.transition = 'width 6s linear';
+          barEl.style.width = '0%';
+        });
+      });
+
+      adInterval = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+          closeBlackFridayAd();
+        } else {
+          secEl.textContent = remaining;
+        }
+      }, 1000);
+    }
+
+    function closeBlackFridayAd() {
+      if (adInterval) {
+        clearInterval(adInterval);
+        adInterval = null;
+      }
+      document.getElementById('bf-ad-modal').classList.remove('open');
+    }
+    function addToCart(id, name, price, maxStock) {
+  if (currentIsAdmin || maxStock === 0) return;
+  checkoutItem = { id, name, price, maxStock };
+
+  document.getElementById('checkout-item-name').textContent = name;
+  document.getElementById('checkout-unit-price').textContent = `KES ${price.toLocaleString()} each (${maxStock} available)`;
+
+  const qtyInput = document.getElementById('checkout-qty');
+  qtyInput.value = 1;
+  qtyInput.max = maxStock;
+
+  updateCheckoutTotal();
+  document.getElementById('checkout-modal').style.display = 'flex';
+}
+let shopperCart = [];
+
+function updateCartBadge() {
+  const btn = document.getElementById('floating-cart-btn');
+  const badge = document.getElementById('cart-badge-count');
+  if (currentIsAdmin || shopperCart.length === 0) {
+    btn.style.display = 'none';
+    return;
+  }
+  const totalQty = shopperCart.reduce((sum, item) => sum + item.qty, 0);
+  badge.textContent = totalQty;
+  btn.style.display = 'flex';
+}
+
+function addToCart(id, name, price, maxStock) {
+  if (currentIsAdmin || maxStock === 0) return;
+
+  const existing = shopperCart.find(item => item.id === id);
+  if (existing) {
+    if (existing.qty < maxStock) existing.qty += 1;
+  } else {
+    shopperCart.push({ id, name, price, qty: 1, maxStock });
+  }
+
+  updateCartBadge();
+  openCheckoutModal();
+}
+
+function changeCartQty(index, delta) {
+  const item = shopperCart[index];
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) {
+    shopperCart.splice(index, 1);
+  } else if (item.qty > item.maxStock) {
+    item.qty = item.maxStock;
+  }
+  updateCartBadge();
+  if (shopperCart.length === 0) {
+    closeCheckoutModal();
+  } else {
+    renderCheckoutCart();
+  }
+}
+
+function renderCheckoutCart() {
+  const listEl = document.getElementById('checkout-items-list');
+  const totalEl = document.getElementById('checkout-total');
+  let grandTotal = 0;
+
+  listEl.innerHTML = shopperCart.map((item, idx) => {
+    const subtotal = item.price * item.qty;
+    grandTotal += subtotal;
+    return `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #f1f5f9;">
+        <div>
+          <div style="font-weight:600; font-size:14px; color:#0f172a;">${item.name}</div>
+          <div style="font-size:12px; color:#64748b;">KES ${item.price.toLocaleString()} each</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button onclick="changeCartQty(${idx}, -1)" style="width:26px; height:26px; border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc; color:#0f172a; cursor:pointer;">-</button>
+          <span style="font-weight:600; min-width:18px; text-align:center;">${item.qty}</span>
+          <button onclick="changeCartQty(${idx}, 1)" style="width:26px; height:26px; border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc; color:#0f172a; cursor:pointer;">+</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  totalEl.textContent = 'KES ' + grandTotal.toLocaleString();
+}
+
+function openCheckoutModal() {
+  if (currentIsAdmin || shopperCart.length === 0) return;
+  document.getElementById('cart-checkout-error').style.display = 'none';
+  document.getElementById('cart-checkout-receipt').style.display = 'none';
+  document.getElementById('cart-pay-buttons').style.display = 'flex';
+  renderCheckoutCart();
+  document.getElementById('checkout-modal').style.display = 'flex';
+}
+
+function closeCheckoutModal() {
+  const modal = document.getElementById('checkout-modal');
+  if (modal) modal.style.display = 'none';
+}
+
+async function submitCartCheckout(method) {
+  if (shopperCart.length === 0) return;
+  const errBox = document.getElementById('cart-checkout-error');
+  const receiptBox = document.getElementById('cart-checkout-receipt');
+  const phone = document.getElementById('cart-mpesa-phone').value.trim();
+  const cashiaId = document.getElementById('cart-cashia-id').value.trim();
+
+  errBox.style.display = 'none';
+
+  const res = await fetch('/api/cart-checkout', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      method,
+      phone,
+      cashia_id: cashiaId,
+      items: shopperCart.map(i => ({ id: i.id, qty: i.qty }))
+    })
+  });
+  const result = await res.json();
+
+  if (res.ok) {
+    shopperCart = [];
+    updateCartBadge();
+    document.getElementById('cart-pay-buttons').style.display = 'none';
+    receiptBox.innerHTML = `<strong>✅ ${result.tx_code} Confirmed</strong><br>Paid <strong>KES ${result.total_paid.toLocaleString()}</strong> via ${method.toUpperCase()} for ${result.item_count} item(s).`;
+    receiptBox.style.display = 'block';
+    refreshDashboard();
+  } else {
+    errBox.textContent = result.message || 'Checkout failed';
+    errBox.style.display = 'block';
+  }
+}
+
+    async function refreshDashboard() {
+      try {
+        const res = await fetch('/api/live-data');
+        const data = await res.json();
+        currentIsAdmin = data.is_admin;
+        latestStoreItems = data.items || [];
+
+        const roleBadge = document.getElementById('role-badge');
+        const logoutBtn = document.getElementById('logout-btn');
+        const simBtn = document.getElementById('sim-btn');
+        const kpiGrid = document.getElementById('kpi-grid');
+        const feedPanel = document.getElementById('feed-panel');
+        const mainLayout = document.getElementById('main-layout');
+        const adminAddBox = document.getElementById('admin-add-box');
+        const allCatBtn = document.getElementById('cat-all-btn');
+
+        if (currentIsAdmin) {
+          closeBlackFridayAd();
+          closeCheckoutModal();
+          closeLoginModal();
+          document.getElementById('floating-cart-btn').style.display = 'none';
+          document.body.classList.remove('shopper-bg');
+          roleBadge.style.display = 'inline-block';
+          logoutBtn.style.display = 'inline-block';
+          simBtn.style.display = 'inline-block';
+          kpiGrid.classList.add('visible');
+          feedPanel.classList.add('visible');
+          mainLayout.classList.add('admin-mode');
+          adminAddBox.classList.add('visible');
+          allCatBtn.style.display = 'inline-block';
+        } else {
+          updateCartBadge();
+          document.body.classList.add('shopper-bg');
+          roleBadge.style.display = 'none';
+          logoutBtn.style.display = 'none';
+          simBtn.style.display = 'none';
+
+          kpiGrid.classList.remove('visible');
+          feedPanel.classList.remove('visible');
+          mainLayout.classList.remove('admin-mode');
+          adminAddBox.classList.remove('visible');
+          allCatBtn.style.display = 'none';
+
+          if (selectedCategory === 'All') {
+            selectedCategory = 'Phones';
+            document.querySelectorAll('.cat-pill').forEach(b => {
+              b.classList.toggle('active', b.textContent.includes('Phones'));
+            });
+          }
+        }
+
+        document.getElementById('kpi-revenue').textContent = 'KES ' + data.kpis.revenue.toLocaleString();
+        document.getElementById('kpi-sold').textContent = data.kpis.sold.toLocaleString();
+        document.getElementById('kpi-stock').textContent = data.kpis.stock + ' units';
+
+        const grid = document.getElementById('product-grid');
+        const categories = ['Phones', 'Laptops', 'TVs', 'Accessories', 'Wi-Fi accessories', 'Gamehubs'];
+        const activeCategories = selectedCategory === 'All' ? categories : [selectedCategory];
+
+        const sectionsHtml = activeCategories.map(cat => {
+        const targetCat = cat.trim().toLowerCase();
+        const catItems = latestStoreItems.filter(i => {
+        const itemCat = String(i.category || 'Accessories').trim().toLowerCase();
+            if (targetCat === 'wi-fi accessories') {
+              return itemCat.includes('wi-fi') || itemCat.includes('wifi');
+            }
+            return itemCat === targetCat;
+          });
+          if (catItems.length === 0) return '';
+
+          const cardsHtml = catItems.map(item => {
+            const outOfStock = item.stock_count === 0;
+            const stockClass = outOfStock ? 'none' : (item.stock_count <= 3 ? 'low' : '');
+            const stockText = outOfStock ? 'Out of Stock' : item.stock_count + ' left in stock';
+            const escName = item.store_name.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+
+            let actionHtml = '';
+            if (!currentIsAdmin) {
+              const cartName = item.store_name
+                .replace(/&/g, '&amp;')
+                .replace(/'/g, "\\'")
+                .replace(/"/g, '&quot;');
+
+              actionHtml = outOfStock
+                ? '<button class="btn-add-cart" disabled style="opacity:0.5; cursor:not-allowed;">Out of Stock</button>'
+                : '<button class="btn-add-cart" onclick="addToCart(\'' + item.id + '\', \'' + cartName + '\', ' + item.price + ', ' + item.stock_count + ')">🛒 Add to Cart</button>';
+            } else {
+              const suspendLabel = item.suspended ? 'Restore to Shop' : (outOfStock ? 'Suspend Sold-Out' : 'Suspend Item');
+              actionHtml =
+                '<div class="admin-panel">' +
+                '<button class="btn-admin" onclick="adminAction(\'' + item.id + '\', \'restock\')">+5 Stock</button>' +
+                '<button class="btn-admin" onclick="adminAction(\'' + item.id + '\', \'discount\')">-10% Sale</button>' +
+                '<button class="btn-admin" onclick="adminAction(\'' + item.id + '\', \'reset_price\')">Reset Price</button>' +
+                '</div>' +
+                '<div class="admin-panel-secondary">' +
+                '<button class="btn-suspend ' + (item.suspended ? 'active' : '') + '" onclick="adminAction(\'' + item.id + '\', \'toggle_suspend\')">' + suspendLabel + '</button>' +
+                '<button class="btn-delete" data-id="' + item.id + '" data-name="' + escName + '" onclick="confirmDeleteProduct(this.dataset.id, this.dataset.name)">Delete Item</button>' +
+                '</div>';
+            }
+
+            const badgeHtml = item.discount_pct > 0
+              ? '<span class="badge discount">' + item.discount_pct + '% OFF</span>'
+              : '<span class="badge blue">In Store</span>';
+
+            const adminMeta = currentIsAdmin
+              ? '<div style="font-size:12px; color:#64748b;">Target: KES ' + item.target.toLocaleString() + ' • Sold: ' + item.units_sold + '</div>'
+              : '';
+
+            const oldPriceHtml = item.discount_pct > 0
+              ? '<span class="old-price">KES ' + item.original_price.toLocaleString() + '</span>'
+              : '';
+
+            return '<div class="card ' + (outOfStock ? 'out-of-stock' : '') + '">' +
+              '<div>' +
+              '<div class="card-badges">' + badgeHtml + '<span class="stock-pill ' + stockClass + '">' + stockText + '</span></div>' +
+              '<h3 class="product-title">' + item.store_name + '</h3>' +
+              adminMeta +
+              '<div class="price-block"><span class="current-price">KES ' + item.price.toLocaleString() + '</span>' + oldPriceHtml + '</div>' +
+              '</div>' +
+              '<div>' + actionHtml + '</div>' +
+              '</div>';
+          }).join('');
+
+          return '<div class="category-section">' +
+            '<h2 class="category-heading"><span>' + cat + '</span><span class="category-count">' + catItems.length + ' item' + (catItems.length === 1 ? '' : 's') + '</span></h2>' +
+            '<div class="product-grid">' + cardsHtml + '</div>' +
+            '</div>';
+        }).join('');
+
+        grid.innerHTML = sectionsHtml || '<div class="card"><p>No products in ' + selectedCategory + ' yet.</p></div>';
+
+        const feed = document.getElementById('feed-list');
+        if (data.logs && data.logs.length > 0) {
+          feed.innerHTML = data.logs.map(log =>
+            '<div class="log-item ' + log.type + '"><span class="log-time">' + log.time + '</span>' + log.message + '</div>'
+          ).join('');
+        }
+      } catch (err) {
+        console.error("Sync error:", err);
+      }
+    }
+document.addEventListener('keydown', function(e) {
+  if ((e.altKey && e.shiftKey && e.key.toLowerCase() === 'a') ||
+      (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'x')) {
+    e.preventDefault();
+    if (!currentIsAdmin) {
+      openLoginModal();
+    }
+  }
+});
+
+    if (new URLSearchParams(window.location.search).get('admin') === '1') {
+      openLoginModal();
+    }
+
+    (async function initPage() {
+      await refreshDashboard();
+      if (!currentIsAdmin && new URLSearchParams(window.location.search).get('admin') !== '1') {
+        startBlackFridayAd();
+      }
+      setInterval(refreshDashboard, 2000);
+    })();
+
+  </script>
+  </body>
+  </html>

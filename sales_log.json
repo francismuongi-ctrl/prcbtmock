@@ -1,0 +1,92 @@
+[
+  {
+    "time": "15:50:01",
+    "type": "restock",
+    "message": "\ud83d\udd12 Admin logged out",
+    "amount": 0
+  },
+  {
+    "time": "15:38:21",
+    "type": "restock",
+    "message": "\ud83d\udd10 Admin logged in",
+    "amount": 0
+  },
+  {
+    "time": "15:38:03",
+    "type": "restock",
+    "message": "\ud83d\udd12 Admin logged out",
+    "amount": 0
+  },
+  {
+    "time": "15:34:52",
+    "type": "restock",
+    "message": "\ud83d\udd10 Admin logged in",
+    "amount": 0
+  },
+  {
+    "time": "15:34:51",
+    "type": "restock",
+    "message": "\ud83d\udd10 Admin logged in",
+    "amount": 0
+  },
+  {
+    "time": "15:34:40",
+    "type": "restock",
+    "message": "\ud83d\udd10 Admin logged in",
+    "amount": 0
+  },
+  {
+    "time": "15:34:37",
+    "type": "restock",
+    "message": "\ud83d\udd10 Admin logged in",
+    "amount": 0
+  },
+  {
+    "time": "15:27:06",
+    "type": "restock",
+    "message": "\ud83d\udd10 Admin logged in",
+    "amount": 0
+  },
+  {
+    "time": "15:27:04",
+    "type": "restock",
+    "message": "\ud83d\udd10 Admin logged in",
+    "amount": 0
+  },
+  {
+    "time": "15:27:01",
+    "type": "restock",
+    "message": "\ud83d\udd10 Admin logged in",
+    "amount": 0
+  },
+  {
+    "time": "17:58:59",
+    "type": "restock",
+    "message": "\ud83d\udd10 Admin logged in",
+    "amount": 0
+  },
+  {
+    "time": "17:58:42",
+    "type": "restock",
+    "message": "\ud83d\udd10 Admin logged in",
+    "amount": 0
+  },
+  {
+    "time": "17:23:06",
+    "type": "sale",
+    "message": "[Shopper] Cart checkout via CASHIA: 1 items (KES 156,000) - Ref C4V45CRAKH",
+    "amount": 0
+  },
+  {
+    "time": "12:56:19",
+    "type": "sale",
+    "message": "[Shopper] Cart checkout via MPESA: 5 items (KES 368,000) - Ref YMPG7TDJGX",
+    "amount": 0
+  },
+  {
+    "time": "12:37:20",
+    "type": "restock",
+    "message": "\ud83d\udd12 Admin logged out",
+    "amount": 0
+  }
+]

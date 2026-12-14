@@ -1,0 +1,211 @@
+[
+  {
+    "id": "sony-xm5",
+    "category": "Accessories",
+    "product_name": "Sony WH-1000XM5 Headphones",
+    "original_price": 45000,
+    "price": 38500,
+    "stock_count": 3,
+    "units_sold": 15
+  },
+  {
+    "id": "pro-7s",
+    "category": "Accessories",
+    "product_name": "Pro 7S Wireless Earbuds",
+    "original_price": 1800,
+    "price": 1200,
+    "stock_count": 12,
+    "units_sold": 42
+  },
+  {
+    "id": "macbook-air-m2",
+    "category": "Laptops",
+    "product_name": "MacBook Air M2 (256GB)",
+    "original_price": 135000,
+    "price": 118000,
+    "stock_count": 2,
+    "units_sold": 10
+  },
+  {
+    "id": "ps5-slim",
+    "category": "Gamehubs",
+    "product_name": "PlayStation 5 Slim Console",
+    "original_price": 78000,
+    "price": 75000,
+    "stock_count": 4,
+    "units_sold": 22
+  },
+  {
+    "id": "samsung-s24-ultra",
+    "category": "Phones",
+    "product_name": "Samsung Galaxy S24 Ultra (512GB)",
+    "original_price": 165000,
+    "price": 165000,
+    "stock_count": 1,
+    "units_sold": 12
+  },
+  {
+    "id": "jbl-flip-6",
+    "category": "Accessories",
+    "product_name": "JBL Flip 6 Portable Speaker",
+    "original_price": 16500,
+    "price": 13900,
+    "stock_count": 9,
+    "units_sold": 27
+  },
+  {
+    "id": "logitech-mx-master-3s",
+    "category": "Accessories",
+    "product_name": "Logitech MX Master 3S Mouse",
+    "original_price": 14500,
+    "price": 14500,
+    "stock_count": 6,
+    "units_sold": 18
+  },
+  {
+    "id": "redmi-note-13-pro",
+    "category": "Phones",
+    "product_name": "Xiaomi Redmi Note 13 Pro",
+    "original_price": 36000,
+    "price": 31500,
+    "stock_count": 2,
+    "units_sold": 39
+  },
+  {
+    "id": "ipad-air-m2",
+    "category": "Phones",
+    "product_name": "Apple iPad Air 11-inch (M2)",
+    "original_price": 92000,
+    "price": 92000,
+    "stock_count": 15,
+    "units_sold": 15
+  },
+  {
+    "id": "anker-powerbank-20k",
+    "category": "Accessories",
+    "product_name": "Anker 20,000mAh Fast Power Bank",
+    "original_price": 7500,
+    "price": 7500,
+    "stock_count": 15,
+    "units_sold": 53
+  },
+  {
+    "id": "apple-watch-ultra-2",
+    "category": "Accessories",
+    "product_name": "Apple Watch Ultra 2",
+    "original_price": 80000,
+    "price": 80000,
+    "stock_count": 23,
+    "units_sold": 2
+  },
+  {
+    "id": "oraimo-space-buds",
+    "category": "Accessories",
+    "product_name": "Oraimo Space Buds",
+    "original_price": 2700,
+    "price": 2700,
+    "stock_count": 50,
+    "units_sold": 0
+  },
+  {
+    "id": "vitron-60-inch-smart-led-tv",
+    "category": "TVs",
+    "product_name": "Vitron 60 inch Smart LED TV",
+    "original_price": 68000,
+    "price": 68000,
+    "stock_count": 10,
+    "units_sold": 2,
+    "suspended": false
+  },
+  {
+    "id": "append-router-tx500",
+    "category": "Wi-Fi accessories",
+    "product_name": "Append Router TX500",
+    "original_price": 1500,
+    "price": 1500,
+    "stock_count": 3,
+    "units_sold": 7
+  },
+  {
+    "id": "vitron-55-inch-smart-led-tv",
+    "category": "TVs",
+    "product_name": "Vitron 55 inch smart LED TV",
+    "original_price": 51000,
+    "price": 51000,
+    "stock_count": 8,
+    "units_sold": 7,
+    "suspended": false
+  },
+  {
+    "id": "hp-folio-910",
+    "category": "Laptops",
+    "product_name": "HP Folio 910",
+    "original_price": 25000,
+    "price": 25000,
+    "stock_count": 5,
+    "units_sold": 0
+  },
+  {
+    "id": "cisco-switch-ss540",
+    "category": "Wi-Fi accessories",
+    "product_name": "Cisco Switch SS540",
+    "original_price": 25000,
+    "price": 25000,
+    "stock_count": 9,
+    "units_sold": 0
+  },
+  {
+    "id": "ethernet-cable-et-500",
+    "category": "Wi-Fi accessories",
+    "product_name": "Ethernet Cable ET-500",
+    "original_price": 1500,
+    "price": 1500,
+    "stock_count": 16,
+    "units_sold": 0
+  },
+  {
+    "id": "hp-elitebook-840g5",
+    "category": "Laptops",
+    "product_name": "HP ELitebook 840G5",
+    "original_price": 35000,
+    "price": 35000,
+    "stock_count": 20,
+    "units_sold": 0
+  },
+  {
+    "id": "iphone-17-pro",
+    "category": "Phones",
+    "product_name": "Iphone 17 Pro",
+    "original_price": 156000,
+    "price": 156000,
+    "stock_count": 10,
+    "units_sold": 1
+  },
+  {
+    "id": "tcl-65-lcd-smart-tv",
+    "category": "TVs",
+    "product_name": "TCL 65 LCD Smart Tv",
+    "original_price": 70000,
+    "price": 70000,
+    "stock_count": 11,
+    "units_sold": 0
+  },
+  {
+    "id": "dual-shock-wireless-controller",
+    "category": "Gamehubs",
+    "product_name": "Dual Shock Wireless Controller",
+    "original_price": 5000,
+    "price": 5000,
+    "stock_count": 18,
+    "units_sold": 2
+  },
+  {
+    "id": "fc27-game-disc",
+    "category": "Gamehubs",
+    "product_name": "FC27 Game Disc",
+    "original_price": 2500,
+    "price": 2500,
+    "stock_count": 20,
+    "units_sold": 0
+  }
+]
